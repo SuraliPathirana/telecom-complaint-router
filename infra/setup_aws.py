@@ -29,7 +29,7 @@ def sagemaker_policy(account: str, bucket: str) -> dict:
             "sagemaker:AddTags"], "Resource": f"{sm}:processing-job/*"},
         {"Effect": "Allow", "Action": [
             "sagemaker:CreateModelPackage", "sagemaker:DescribeModelPackage", "sagemaker:AddTags",
-            "sagemaker:DescribeModelPackageGroup"],
+            "sagemaker:DescribeModelPackageGroup", "sagemaker:CreateModelPackageGroup"],
          "Resource": [f"{sm}:model-package/{s.PACKAGE_GROUP}/*", f"{sm}:model-package-group/{s.PACKAGE_GROUP}"]},
         {"Effect": "Allow", "Action": "sagemaker:ListModelPackages", "Resource": "*"},
         {"Effect": "Allow", "Action": "iam:PassRole", "Resource": f"arn:aws:iam::{account}:role/{s.SAGEMAKER_ROLE}",

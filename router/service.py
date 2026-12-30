@@ -9,7 +9,7 @@ import uuid
 from botocore.exceptions import BotoCoreError, ClientError
 
 from router import settings
-from router.clients import GuardrailBlocked
+from router.clients import GuardrailBlocked, ModelUnavailable
 from router.redaction import find_pii, redact
 from router.safety import CaseNote, OutputRejected, parse, policy_check
 
@@ -79,8 +79,9 @@ class ComplaintRouter:
         for _ in range(2):  # first try plus one repair
             try:
                 raw = self.fm.generate(safe_text, result["suggested_team"], feedback)
-            except AWS_ERRORS as e:
-                result["notes"].append(f"foundation_model_unavailable:{type(e).__name__}")
+            except AWS_ERRORS + (ModelUnavailable,) as e:
+                reason = str(e) if isinstance(e, ModelUnavailable) else type(e).__name__
+                result["notes"].append(f"foundation_model_unavailable:{reason}")
                 return None
             try:
                 note = parse(raw)

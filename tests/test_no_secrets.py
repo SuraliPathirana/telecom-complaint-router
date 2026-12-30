@@ -5,7 +5,8 @@ import subprocess
 from router.settings import ROOT
 
 BAD = re.compile(r"\b(?:AKIA|ASIA)[A-Z0-9]{16}\b|aws_secret_access_key\s*[=:]\s*\S{20,}"
-                 r"|-----BEGIN [A-Z ]*PRIVATE KEY|arn:aws:iam::(?!0{12})\d{12}:|gh[pousr]_[A-Za-z0-9]{30,}")
+                 r"|-----BEGIN [A-Z ]*PRIVATE KEY|arn:aws:iam::(?!0{12})\d{12}:|gh[pousr]_[A-Za-z0-9]{30,}"
+                 r"|\bAIza[A-Za-z0-9_-]{30,}|\bAQ\.[A-Za-z0-9_-]{30,}")
 
 
 def test_no_secrets_in_tracked_files():

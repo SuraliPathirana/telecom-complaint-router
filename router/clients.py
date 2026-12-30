@@ -22,6 +22,17 @@ Rules for draft_reply:
 - The only placeholder you may use is [NAME]. End with "Customer Care Team"."""
 
 
+class ModelUnavailable(Exception):
+    """A foundation model outside AWS could not answer."""
+
+
+def build_prompt(text: str, team: str, feedback: str = "") -> str:
+    prompt = f"Responsible team: {team}\n<complaint>\n{text}\n</complaint>"
+    if feedback:
+        prompt += f"\nYour previous answer was rejected: {feedback}. Follow every rule."
+    return prompt
+
+
 class Classifier:
     def __init__(self, endpoint: str = settings.ENDPOINT_NAME):
         self.endpoint = endpoint
@@ -36,15 +47,14 @@ class Classifier:
 
 
 class FoundationModel:
-    def __init__(self, model_id: str = settings.MODEL_ID, read_timeout: float = 20):
+    def __init__(self, model_id: str = settings.MODEL_ID, read_timeout: float = 20,
+                 region: str = settings.REGION):
         self.model_id = model_id
-        self.client = boto3.client("bedrock-runtime", region_name=settings.REGION, config=Config(
+        self.client = boto3.client("bedrock-runtime", region_name=region, config=Config(
             connect_timeout=5, read_timeout=read_timeout, retries={"total_max_attempts": 2, "mode": "standard"}))
 
     def generate(self, text: str, team: str, feedback: str = "") -> str:
-        prompt = f"Responsible team: {team}\n<complaint>\n{text}\n</complaint>"
-        if feedback:
-            prompt += f"\nYour previous answer was rejected: {feedback}. Follow every rule."
+        prompt = build_prompt(text, team, feedback)
         r = self.client.converse(
             modelId=self.model_id, system=[{"text": SYSTEM_PROMPT}],
             messages=[{"role": "user", "content": [{"text": prompt}]}],
