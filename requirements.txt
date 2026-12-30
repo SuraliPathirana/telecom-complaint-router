@@ -1,0 +1,5 @@
+boto3[crt]>=1.41
+scikit-learn>=1.2
+joblib
+pydantic>=2.5
+pytest

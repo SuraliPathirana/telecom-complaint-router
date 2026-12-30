@@ -1,0 +1,38 @@
+# Separate from training. Deploys a registered version only if a person approved it.
+# Rollback uses the same workflow with an older approved version number.
+name: Deploy approved model
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Model registry version number, for example 2
+        required: true
+        type: number
+permissions:
+  id-token: write   # short-lived AWS login through OIDC, no stored keys
+  contents: read
+concurrency:
+  group: deploy-model
+  cancel-in-progress: false
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: python -m pytest -q
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: us-east-1
+          mask-aws-account-id: true
+      - name: Check approval, deploy and verify
+        env:
+          VERSION: ${{ inputs.version }}
+          SAGEMAKER_ROLE_ARN: ${{ secrets.SAGEMAKER_ROLE_ARN }}
+        run: python -m scripts.deploy --version "$VERSION"

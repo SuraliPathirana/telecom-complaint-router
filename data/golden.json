@@ -1,0 +1,12 @@
+[
+  {"text": "Why was I charged two times on this month's bill?", "team": "billing"},
+  {"text": "An unknown charge appears on my invoice and my balance was deducted.", "team": "billing"},
+  {"text": "There is no signal at my home and calls keep dropping.", "team": "network"},
+  {"text": "Mobile internet speed is very slow every night in my area.", "team": "network"},
+  {"text": "I lost my SIM and I need a replacement for the same number.", "team": "sim_account"},
+  {"text": "Please change the registered address on my account.", "team": "sim_account"},
+  {"text": "Someone pretending to be your staff called and asked for my OTP.", "team": "fraud"},
+  {"text": "I got a scam message with a suspicious link about a prize.", "team": "fraud"},
+  {"text": "The router does not turn on and the lights are red.", "team": "device"},
+  {"text": "The phone I bought from your shop has a faulty screen and needs warranty repair.", "team": "device"}
+]
