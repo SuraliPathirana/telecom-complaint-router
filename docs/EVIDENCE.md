@@ -14,5 +14,3 @@ Hide the AWS account ID in every image. Save the files in `docs/evidence/` with 
 | Output validation | [Malformed output](evidence/09-malformed-output.png) |
 | Guardrails | [Unsafe output blocked](evidence/10-unsafe-output.png), [Bedrock Guardrail block](evidence/14-guardrail-block.png) |
 | Failure handling | [Bedrock timeout](evidence/11-bedrock-timeout.png), [endpoint down](evidence/12-endpoint-down.png), [real throttling](evidence/15-real-throttling.png) |
-| Clean-up | [Teardown](evidence/13-teardown.png) |
-| Demonstration video | TODO: add link |
