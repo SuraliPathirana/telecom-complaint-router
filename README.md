@@ -2,9 +2,9 @@
 
 A small prototype for customer care agents. A custom ML model recommends the team for a complaint. A managed foundation model writes a case summary and a draft reply. The agent always reviews the result.
 
-Repository: https://github.com/suralipathiranav/telecom-complaint-router
+Repository: https://github.com/SuraliPathirana/telecom-complaint-router
 
-MSc in Data Science and AI, University of Moratuwa. Applied AI Deployment assessment. Platform: AWS (`us-east-1`).
+Applied AI Deployment assessment, MSC in DS and AI, UOM. Platform: AWS (`us-east-1`) for the ML model and guardrail, Google Gemini API for the foundation model.
 
 ## Architecture
 
@@ -23,7 +23,7 @@ flowchart TB
   H --> C
   subgraph Serve["3. Application"]
     A[Agent submits complaint] --> L[Local PII redaction] --> M[Endpoint call, SigV4 signed]
-    M --> I[Guardrail checks input] --> F[Bedrock Nova Lite] --> O[Schema check, policy check,<br/>guardrail checks output]
+    M --> I[Bedrock Guardrail<br/>checks input] --> F[Managed foundation model<br/>Gemini 3.5 Flash-Lite] --> O[Schema check, policy check,<br/>Bedrock Guardrail checks output]
     O -- pass --> U[Agent reviews draft]
     O -- fail or timeout --> K[Safe reply template] --> U
     M -- down or low confidence --> Q[Manual triage] --> U
@@ -40,6 +40,7 @@ flowchart TB
 | `router/preprocess.py`, `train.py`, `evaluate.py`, `gate.py` | Pipeline steps and release criteria |
 | `router/inference.py` | Code that runs in the endpoint |
 | `router/redaction.py`, `safety.py`, `service.py` | PII protection, output checks, failure handling |
+| `router/gemini.py`, `router/clients.py` | Foundation model, endpoint and guardrail clients |
 | `scripts/registry.py`, `scripts/deploy.py` | Approval, deployment and rollback |
 | `.github/workflows/deploy-model.yml` | CI/CD deployment workflow |
 | `data/`, `samples/` | Synthetic data. All names, NICs and numbers are invented |
@@ -48,10 +49,8 @@ flowchart TB
 ## Run the tests (no AWS needed)
 
 ```
-python -m venv .venv
-.venv\Scripts\activate          (Linux or macOS: source .venv/bin/activate)
-pip install -r requirements.txt
-python -m pytest -v
+conda env create -f environment.yml
+conda activate telecom-complaint-router
 ```
 
 `tests/test_model_gate.py` contains the local failure test for the evaluation gate.
@@ -69,11 +68,14 @@ python -m pytest -v
 6. Show a rejected model: `python -m scripts.run_pipeline --name reject-fraud --c 4.0 --fraud-weight 1.0`
 7. In GitHub Actions, run **Deploy approved model** with version `2`.
 8. Verify access and the live version: `python -m scripts.verify_endpoint`
-9. Run the application:
+9. Set a Gemini API key for the running window:
+   `set /p GEMINI_API_KEY=Paste key: `
+10. Run the application:
    `python -m router.cli samples/billing.json`
    `python -m router.cli samples/billing.json --simulate unsafe_output`
-   Other faults: `bedrock_timeout`, `endpoint_down`, `guardrail_down`, `malformed_output`
-10. Save the evidence, then delete everything: `python -m infra.teardown --yes`
+   Other faults: `bedrock_timeout` (foundation model timeout), `endpoint_down`, `guardrail_down`, `malformed_output`
+   Add `--provider bedrock` to use Amazon Bedrock on an account with enough token quota.
+11. To delete everything: `python -m infra.teardown --yes`
 
 ## Data and limits
 
@@ -83,6 +85,7 @@ The dataset is fully synthetic: 240 phrasings across 5 teams, with typos, mixed 
 
 - No AWS keys are stored. GitHub uses short-lived OIDC credentials limited to this repository's `main` branch.
 - The SageMaker and GitHub roles have separate, limited permissions.
+- The Gemini key is read from an environment variable and sent in a header, never in a URL or log.
 - `config.local.json` is ignored by git. A test fails if a credential or account ID is committed.
 
 

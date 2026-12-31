@@ -1,6 +1,5 @@
 # Evidence
 
-Hide the AWS account ID in every image. Save the files in `docs/evidence/` with these names.
 
 | Criterion | Evidence |
 |---|---|
@@ -11,6 +10,6 @@ Hide the AWS account ID in every image. Save the files in `docs/evidence/` with 
 | Authenticated inference | [Unsigned and signed calls, live version](evidence/07-verify-endpoint.png) |
 | Rollback | [Decision note](DECISION_NOTE.md) |
 | Foundation model and PII | [Normal run](evidence/08-normal-run.png) |
-| Output validation | [Malformed output](evidence/09-malformed-output.png) |
-| Guardrails | [Unsafe output blocked](evidence/10-unsafe-output.png), [Bedrock Guardrail block](evidence/14-guardrail-block.png) |
-| Failure handling | [Bedrock timeout](evidence/11-bedrock-timeout.png), [endpoint down](evidence/12-endpoint-down.png), [real throttling](evidence/15-real-throttling.png) |
+| Output validation | [Simulated Malformed output](evidence/09-malformed-output.png) |
+| Guardrails | [Simulated Unsafe output blocked](evidence/10-unsafe-output.png), [Bedrock Guardrail block](evidence/14-guardrail-block.png) |
+| Failure handling | [Simulated Bedrock timeout](evidence/11-bedrock-timeout.png), [endpoint down](evidence/12-endpoint-down.png), [real throttling](evidence/15-real-throttling.png) |

@@ -18,7 +18,7 @@ URL = "https://generativelanguage.googleapis.com/v1beta/interactions"
 
 class GeminiModel:
     def __init__(self, model_id: str | None = None, timeout: float = 40):
-        self.model_id = model_id or os.environ.get("GEMINI_MODEL", "gemini-3.8-flash")
+        self.model_id = model_id or os.environ.get("GEMINI_MODEL", "gemini-3.5-flash-lite")
         self.timeout = timeout
         self.key = os.environ.get("GEMINI_API_KEY", "").strip()
         if not self.key:
