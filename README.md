@@ -51,6 +51,7 @@ flowchart TB
 ```
 conda env create -f environment.yml
 conda activate telecom-complaint-router
+python -m pytest -v
 ```
 
 `tests/test_model_gate.py` contains the local failure test for the evaluation gate.
