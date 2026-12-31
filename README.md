@@ -90,3 +90,7 @@ The dataset is fully synthetic: 240 phrasings across 5 teams, with typos, mixed 
 - `config.local.json` is ignored by git. A test fails if a credential or account ID is committed.
 
 
+## Reused code 
+
+- **Reused:** AWS-managed scikit-learn container and public Python libraries were reused.
+
